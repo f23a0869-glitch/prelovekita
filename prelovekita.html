@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrelovedKita — Kedai Barang Second Hand Online</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-900 min-h-screen flex flex-col">
+  <!-- Navbar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="#" class="flex items-center gap-2 font-bold text-xl text-emerald-700">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-emerald-600 text-white text-base">PK</span>
+        <span>PrelovedKita</span>
+      </a>
+
+      <div class="flex-1 max-w-md min-w-[200px]">
+        <input id="searchInput" type="search" placeholder="Cari barang preloved..."
+          class="w-full px-3.5 py-2 rounded-lg border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="openSellBtn"
+          class="px-3.5 py-2 rounded-lg border border-emerald-600 text-emerald-700 hover:bg-emerald-50 text-sm font-medium transition">
+          + Jual Barang Anda
+        </button>
+        <button id="openCartBtn"
+          class="relative px-3.5 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 text-sm font-medium transition">
+          Troli
+          <span id="cartCount" class="ml-1.5 px-1.5 py-0.5 text-xs rounded-full bg-white text-emerald-700 font-bold">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Categories -->
+    <div class="border-t border-stone-100 bg-stone-50/80">
+      <div id="categoryBar" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-2 overflow-x-auto text-sm"></div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="bg-gradient-to-br from-emerald-800 to-teal-700 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="max-w-2xl">
+        <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-medium mb-3">Jimat &amp; Mesra Alam</span>
+        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight">Beli &amp; Jual Barang Second Hand Berkualiti</h1>
+        <p class="mt-2 text-emerald-100 text-sm sm:text-base">
+          Temui pakaian preloved, elektronik terpakai, buku, perabot dan kasut pada harga berpatutan. Tempahan terus melalui WhatsApp.
+        </p>
+      </div>
+      <div class="flex items-center gap-3">
+        <label class="text-xs text-emerald-100">Susun:
+          <select id="sortSelect" class="ml-1.5 px-3 py-2 rounded-lg bg-white text-stone-900 text-sm font-medium focus:outline-none">
+            <option value="default">Terkini</option>
+            <option value="price-asc">Harga: Rendah ke Tinggi</option>
+            <option value="price-desc">Harga: Tinggi ke Rendah</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- Catalog -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex items-center justify-between mb-5">
+      <h2 id="catalogTitle" class="text-lg font-semibold text-stone-800">Semua Barang</h2>
+      <span id="resultCount" class="text-sm text-stone-500"></span>
+    </div>
+    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    <div id="emptyState" class="hidden text-center py-16 text-stone-500">
+      Tiada barang ditemui untuk carian atau kategori ini.
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-stone-200 bg-white py-6 text-center text-sm text-stone-500">
+    PrelovedKita &copy; <span id="year"></span> — Kemas kini <code class="text-stone-700">SELLER_WHATSAPP</code> dalam kod sebelum berkongsi.
+  </footer>
+
+  <!-- Cart Drawer -->
+  <div id="cartDrawer" class="fixed inset-0 z-40 hidden">
+    <div id="cartBackdrop" class="absolute inset-0 bg-black/40"></div>
+    <aside class="relative ml-auto w-full max-w-md h-full bg-white shadow-xl flex flex-col">
+      <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
+        <h3 class="font-semibold text-lg">Troli Anda</h3>
+        <button id="closeCartBtn" class="text-stone-500 hover:text-stone-800 text-xl leading-none">&times;</button>
+      </div>
+      <div id="cartItems" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+      <div class="p-5 border-t border-stone-200 bg-stone-50 space-y-3">
+        <div class="flex items-center justify-between font-semibold">
+          <span>Jumlah</span>
+          <span id="cartTotal" class="text-emerald-700 text-lg">RM 0</span>
+        </div>
+        <button id="checkoutWhatsappBtn"
+          class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium transition disabled:opacity-40">
+          Beli via WhatsApp
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Sell Item Modal -->
+  <div id="sellModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div id="sellBackdrop" class="absolute inset-0 bg-black/40"></div>
+    <div class="relative w-full max-w-md bg-white rounded-2xl shadow-xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-semibold text-lg">Jual Barang Second Hand</h3>
+        <button id="closeSellBtn" class="text-stone-500 hover:text-stone-800 text-xl leading-none">&times;</button>
+      </div>
+      <form id="sellForm" class="space-y-3 text-sm">
+        <div>
+          <label class="block font-medium mb-1">Nama Barang</label>
+          <input name="title" required class="w-full px-3 py-2 rounded-lg border border-stone-300" placeholder="Contoh: Jaket Denim Levi's" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium mb-1">Kategori</label>
+            <select name="category" class="w-full px-3 py-2 rounded-lg border border-stone-300">
+              <option>Pakaian</option>
+              <option>Elektronik</option>
+              <option>Buku</option>
+              <option>Perabot</option>
+              <option>Kasut</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Harga (RM)</label>
+            <input name="price" type="number" min="1" required class="w-full px-3 py-2 rounded-lg border border-stone-300" placeholder="45" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium mb-1">Kondisi</label>
+            <select name="condition" class="w-full px-3 py-2 rounded-lg border border-stone-300">
+              <option>Seperti Baru (9.5/10)</option>
+              <option>Sangat Baik (8.5/10)</option>
+              <option>Baik (7.5/10)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Lokasi</label>
+            <input name="location" required class="w-full px-3 py-2 rounded-lg border border-stone-300" placeholder="Kota Bharu" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-medium mb-1">Catatan Penjual</label>
+          <textarea name="notes" rows="2" class="w-full px-3 py-2 rounded-lg border border-stone-300" placeholder="Jarang pakai, tiada koyak..."></textarea>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium">
+          Tambah ke Katalog
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SELLER_WHATSAPP = "60123456789"; // Tukar kepada nombor WhatsApp anda (tanpa +)
+
+    const CATEGORIES = ["Semua", "Pakaian", "Elektronik", "Buku", "Perabot", "Kasut"];
+
+    let products = [
+      { id: 1, title: "Jaket Denim Vintage", category: "Pakaian", price: 55, condition: "Sangat Baik (8.5/10)", location: "Kuala Lumpur", notes: "Saiz L, warna biru pudar cantik.", emoji: "🧥" },
+      { id: 2, title: "Kindle Paperwhite Gen 10", category: "Elektronik", price: 240, condition: "Seperti Baru (9.5/10)", location: "Shah Alam", notes: "Bateri masih tahan lama, termasuk sarung.", emoji: "📱" },
+      { id: 3, title: "Atomic Habits (Hardcover)", category: "Buku", price: 32, condition: "Sangat Baik (9/10)", location: "Penang", notes: "Tiada contengan, halaman bersih.", emoji: "📚" },
+      { id: 4, title: "Lampu Meja Kayu Minimalis", category: "Perabot", price: 48, condition: "Baik (8/10)", location: "Johor Bahru", notes: "Termasuk mentol warm white.", emoji: "💡" },
+      { id: 5, title: "Sneaker Putih Kulit (UK 8)", category: "Kasut", price: 75, condition: "Baik (7.5/10)", location: "Kota Bharu", notes: "Sudah dicuci bersih, tapak elok.", emoji: "👟" },
+      { id: 6, title: "Kamera Polaroid Mini", category: "Elektronik", price: 165, condition: "Sangat Baik (8.5/10)", location: "Subang Jaya", notes: "Berfungsi baik, tiada filem disertakan.", emoji: "📷" },
+      { id: 7, title: "Kemeja Flanel Kotak-Kotak", category: "Pakaian", price: 28, condition: "Baik (8/10)", location: "Seremban", notes: "Kain tebal dan selesa.", emoji: "👔" },
+      { id: 8, title: "Rak Buku 3 Tingkat", category: "Perabot", price: 60, condition: "Baik (8/10)", location: "Melaka", notes: "COD sahaja kerana saiz besar.", emoji: "🗄️" }
+    ];
+
+    let activeCategory = "Semua";
+    let cart = [];
+
+    const productGrid = document.getElementById("productGrid");
+    const categoryBar = document.getElementById("categoryBar");
+    const searchInput = document.getElementById("searchInput");
+    const sortSelect = document.getElementById("sortSelect");
+    const catalogTitle = document.getElementById("catalogTitle");
+    const resultCount = document.getElementById("resultCount");
+    const emptyState = document.getElementById("emptyState");
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    function renderCategories() {
+      categoryBar.innerHTML = CATEGORIES.map(cat => {
+        const active = cat === activeCategory;
+        return `<button data-cat="${cat}" class="px-3.5 py-1.5 rounded-full whitespace-nowrap font-medium transition ${
+          active ? "bg-emerald-600 text-white" : "bg-white border border-stone-200 text-stone-700 hover:bg-stone-100"
+        }">${cat}</button>`;
+      }).join("");
+
+      categoryBar.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          renderCategories();
+          renderProducts();
+        });
+      });
+    }
+
+    function renderProducts() {
+      const q = searchInput.value.trim().toLowerCase();
+      let list = products.filter(p => {
+        const matchCat = activeCategory === "Semua" || p.category === activeCategory;
+        const matchQ = !q || [p.title, p.category, p.location, p.notes].some(v => v.toLowerCase().includes(q));
+        return matchCat && matchQ;
+      });
+
+      if (sortSelect.value === "price-asc") list.sort((a, b) => a.price - b.price);
+      if (sortSelect.value === "price-desc") list.sort((a, b) => b.price - a.price);
+
+      catalogTitle.textContent = activeCategory === "Semua" ? "Semua Barang" : activeCategory;
+      resultCount.textContent = `${list.length} item`;
+
+      emptyState.classList.toggle("hidden", list.length > 0);
+      productGrid.innerHTML = list.map(p => `
+        <article class="bg-white rounded-xl border border-stone-200 overflow-hidden flex flex-col shadow-sm hover:shadow-md transition">
+          <div class="h-40 bg-stone-100 flex items-center justify-center text-6xl select-none">${p.emoji || "📦"}</div>
+          <div class="p-4 flex-1 flex flex-col">
+            <div class="flex items-center justify-between gap-2 text-xs text-stone-500 mb-1">
+              <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium">${p.category}</span>
+              <span>${p.location}</span>
+            </div>
+            <h3 class="font-semibold text-stone-900 leading-snug">${p.title}</h3>
+            <p class="text-xs text-amber-700 mt-1">${p.condition}</p>
+            <p class="text-xs text-stone-500 mt-1.5 line-clamp-2 flex-1">${p.notes || "Tiada catatan tambahan."}</p>
+            <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between">
+              <span class="font-bold text-lg text-emerald-700">RM ${p.price}</span>
+              <button data-id="${p.id}" class="add-to-cart px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-emerald-700 text-white text-xs font-medium transition">
+                + Troli
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      productGrid.querySelectorAll(".add-to-cart").forEach(btn => {
+        btn.addEventListener("click", () => addToCart(Number(btn.dataset.id)));
+      });
+    }
+
+    function addToCart(id) {
+      const item = products.find(p => p.id === id);
+      if (!item) return;
+      const existing = cart.find(c => c.id === id);
+      if (existing) existing.qty += 1;
+      else cart.push({ ...item, qty: 1 });
+      renderCart();
+      openCart();
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(c => c.id !== id);
+      renderCart();
+    }
+
+    function renderCart() {
+      const cartItems = document.getElementById("cartItems");
+      const cartTotal = document.getElementById("cartTotal");
+      const cartCount = document.getElementById("cartCount");
+      const checkoutBtn = document.getElementById("checkoutWhatsappBtn");
+
+      const totalQty = cart.reduce((s, c) => s + c.qty, 0);
+      const totalPrice = cart.reduce((s, c) => s + c.price * c.qty, 0);
+
+      cartCount.textContent = totalQty;
+      cartTotal.textContent = `RM ${totalPrice}`;
+      checkoutBtn.disabled = cart.length === 0;
+
+      if (cart.length === 0) {
+        cartItems.innerHTML = `<p class="text-sm text-stone-500 text-center py-10">Troli anda masih kosong.</p>`;
+        return;
+      }
+
+      cartItems.innerHTML = cart.map(c => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-lg border border-stone-200">
+          <div>
+            <p class="font-medium text-sm">${c.title}</p>
+            <p class="text-xs text-stone-500">RM ${c.price} &times; ${c.qty}</p>
+          </div>
+          <button data-remove="${c.id}" class="text-xs text-red-600 hover:underline">Buang</button>
+        </div>
+      `).join("");
+
+      cartItems.querySelectorAll("[data-remove]").forEach(btn => {
+        btn.addEventListener("click", () => removeFromCart(Number(btn.dataset.remove)));
+      });
+    }
+
+    // Cart Drawer controls
+    const cartDrawer = document.getElementById("cartDrawer");
+    const openCart = () => cartDrawer.classList.remove("hidden");
+    const closeCart = () => cartDrawer.classList.add("hidden");
+    document.getElementById("openCartBtn").addEventListener("click", openCart);
+    document.getElementById("closeCartBtn").addEventListener("click", closeCart);
+    document.getElementById("cartBackdrop").addEventListener("click", closeCart);
+
+    document.getElementById("checkoutWhatsappBtn").addEventListener("click", () => {
+      if (cart.length === 0) return;
+      const lines = cart.map(c => `- ${c.title} (x${c.qty}) - RM ${c.price * c.qty}`);
+      const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
+      const msg = encodeURIComponent(`Hai PrelovedKita, saya berminat untuk membeli:
+${lines.join("
+")}
+Jumlah: RM ${total}`);
+      window.open(`https://wa.me/${SELLER_WHATSAPP}?text=${msg}`, "_blank", "noopener");
+    });
+
+    // Sell Modal controls
+    const sellModal = document.getElementById("sellModal");
+    const openSell = () => { sellModal.classList.remove("hidden"); sellModal.classList.add("flex"); };
+    const closeSell = () => { sellModal.classList.add("hidden"); sellModal.classList.remove("flex"); };
+    document.getElementById("openSellBtn").addEventListener("click", openSell);
+    document.getElementById("closeSellBtn").addEventListener("click", closeSell);
+    document.getElementById("sellBackdrop").addEventListener("click", closeSell);
+
+    document.getElementById("sellForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const emojiMap = { Pakaian: "👕", Elektronik: "💻", Buku: "📖", Perabot: "🪑", Kasut: "👟" };
+      const category = fd.get("category");
+      products.unshift({
+        id: Date.now(),
+        title: fd.get("title").trim(),
+        category,
+        price: Number(fd.get("price")),
+        condition: fd.get("condition"),
+        location: fd.get("location").trim(),
+        notes: fd.get("notes").trim(),
+        emoji: emojiMap[category] || "📦"
+      });
+      e.target.reset();
+      closeSell();
+      activeCategory = "Semua";
+      renderCategories();
+      renderProducts();
+    });
+
+    searchInput.addEventListener("input", renderProducts);
+    sortSelect.addEventListener("change", renderProducts);
+
+    renderCategories();
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
